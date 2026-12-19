@@ -1,0 +1,5 @@
+<resources>
+    <style name="Tam" parent="android:Theme.Black.NoTitleBar.Fullscreen">
+        <item name="android:windowBackground">#000000</item>
+    </style>
+</resources>

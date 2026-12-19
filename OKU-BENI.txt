@@ -1,0 +1,7 @@
+SAAT EKRANI - Samsung J7
+1) GitHub'da yeni repo aç (örn. SaatEkrani), bu klasördeki her şeyi yükle.
+2) .github klasörü görünmezse: GitHub'da "Add file > Create new file" deyip ad kısmına
+   .github/workflows/build.yml yaz, içine workflow-yedek/build.yml dosyasının içeriğini yapıştır.
+3) Actions sekmesi > "APK Derle" bitince SaatEkrani-APK dosyasını indir, J7'ye kur.
+Kullanım: İÇERİ kutusuna dokun > masa saatindeki dereceyi yaz (bir kez ayarlaman yeter).
+DIŞARI kutusuna dokun > hava durumu hemen yenilenir (normalde 15 dakikada bir).
