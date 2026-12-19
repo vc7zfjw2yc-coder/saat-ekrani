@@ -57,7 +57,8 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     private final Handler h = new Handler(Looper.getMainLooper());
     private TextView saat, saniye, tarih, disDeger, disAlt, icDeger, icAlt, imza, ayarDugme;
-    private TextView disBaslik, icBaslik;
+    private TextView disBaslik, icBaslik, pilYazi;
+    private boolean geceRenk = false;
     private LinearLayout disKutu, icKutu;
     private TakvimView takvim;
     private LinearLayout kok;
@@ -144,6 +145,9 @@ public class MainActivity extends Activity implements SensorEventListener {
         ayarDugme.setText("⚙ Ayarlar");
         ayarDugme.setPadding((int) (24 * d), (int) (6 * d), (int) (6 * d), (int) (6 * d));
         ayarDugme.setOnClickListener(v -> ayarlariAc());
+        pilYazi = yazi(14, false);
+        pilYazi.setPadding(0, 0, (int) (24 * d), 0);
+        alt.addView(pilYazi);
         alt.addView(imza);
         alt.addView(ayarDugme);
         sol.addView(alt);
@@ -189,6 +193,7 @@ public class MainActivity extends Activity implements SensorEventListener {
 
     // ---- RENKLER (gündüz / gece modu) ----
     private void renkleriUygula(boolean gece) {
+        geceRenk = gece;
         if (!gece) {
             saat.setTextColor(Color.WHITE);
             saniye.setTextColor(0xFF8A8A8A);
@@ -223,6 +228,28 @@ public class MainActivity extends Activity implements SensorEventListener {
         }
         takvim.gece = gece;
         takvim.invalidate();
+        pilGuncelle();
+    }
+
+    // ---- PİL: yüzde + şarj oluyor işareti ----
+    private void pilGuncelle() {
+        if (pilYazi == null) return;
+        Intent i = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        if (i == null) { pilYazi.setText(""); return; }
+        int seviye = i.getIntExtra(BatteryManager.EXTRA_LEVEL, -1);
+        int olcek = i.getIntExtra(BatteryManager.EXTRA_SCALE, 100);
+        int durum = i.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
+        if (seviye < 0 || olcek <= 0) { pilYazi.setText(""); return; }
+        int yuzde = Math.round(seviye * 100f / olcek);
+        boolean sarj = durum == BatteryManager.BATTERY_STATUS_CHARGING;
+        boolean dolu = durum == BatteryManager.BATTERY_STATUS_FULL;
+        pilYazi.setText("🔋 %" + yuzde + (sarj ? " ⚡" : dolu ? " ✓" : ""));
+        int renk;
+        if (geceRenk) renk = yuzde <= 20 && !sarj ? 0xFFB3362B : 0xFF4A1612;
+        else if (yuzde <= 20 && !sarj) renk = 0xFFFF453A;      // düşük pil: kırmızı
+        else if (sarj || dolu) renk = 0xFF30D158;               // şarjda: yeşil
+        else renk = 0xFF9A9A9A;
+        pilYazi.setTextColor(renk);
     }
 
     private boolean geceSaatiMi() {
@@ -339,7 +366,7 @@ public class MainActivity extends Activity implements SensorEventListener {
                 kok.setTranslationY(dp(kaydir == 2 ? 3 : kaydir == 0 ? -3 : 0));
             }
             parlaklikYumusat();
-            if (c.get(Calendar.SECOND) % 30 == 0 || icDeger.getText().length() == 0) icGuncelle();
+            if (c.get(Calendar.SECOND) % 30 == 0 || icDeger.getText().length() == 0) { icGuncelle(); pilGuncelle(); }
             if (System.currentTimeMillis() - sonHava > 15 * 60 * 1000) havaGetir();
             h.postDelayed(this, 1000 - (System.currentTimeMillis() % 1000));
         }
